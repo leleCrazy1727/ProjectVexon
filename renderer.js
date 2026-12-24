@@ -103,6 +103,25 @@ $('resetColor').onclick = () => {
   localStorage.removeItem('vexon-accent');
   applyTheme();
 };
+
+function setLaunchButton() {
+  const button = $('download');
+  button.disabled = false;
+  button.textContent = 'Spiel starten';
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = 'Discord-Rolle wird geprüft …';
+    try {
+      await vexon.launchBuild(user?.id, language);
+      button.textContent = 'Spiel gestartet';
+    } catch (e) {
+      button.disabled = false;
+      button.textContent = 'Spiel starten';
+      $('downloadStatus').textContent = e.message;
+    }
+  };
+}
+
 $('download').onclick = async () => {
   const button = $('download');
   button.disabled = true;
@@ -110,20 +129,7 @@ $('download').onclick = async () => {
   $('downloadStatus').textContent = '';
   try {
     await vexon.downloadBuild();
-    button.disabled = false;
-    button.textContent = 'Spiel starten';
-    button.onclick = async () => {
-      button.disabled = true;
-      button.textContent = 'Discord-Rolle wird geprüft …';
-      try {
-        await vexon.launchBuild(user?.id, language);
-        button.textContent = 'Spiel gestartet';
-      } catch (e) {
-        button.disabled = false;
-        button.textContent = 'Spiel starten';
-        $('downloadStatus').textContent = e.message;
-      }
-    };
+    setLaunchButton();
     $('downloadStatus').textContent = 'Build erfolgreich installiert.';
   } catch (e) {
     button.disabled = false;
@@ -137,6 +143,7 @@ $('importBuild').onclick = async () => {
   try {
     const result = await vexon.importBuild();
     if (result.canceled) { status.textContent = ''; return; }
+    setLaunchButton();
     status.textContent = 'Build-Ordner akzeptiert und importiert.';
   } catch (e) {
     status.textContent = e.message;
