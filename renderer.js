@@ -1,5 +1,29 @@
 const $ = id => document.getElementById(id);
 let user = null;
+const defaultAccent = '#dc3f4e';
+
+function christmasActive() {
+  return new Date() <= new Date('2026-12-26T23:59:59');
+}
+
+function applyTheme() {
+  const accent = localStorage.getItem('vexon-accent') || defaultAccent;
+  document.documentElement.style.setProperty('--ice', accent);
+  $('accentColor').value = accent;
+  $('accentValue').textContent = accent.toUpperCase();
+  if (christmasActive()) {
+    document.body.classList.add('christmas');
+    const snow = $('snow');
+    if (!snow.children.length) for (let i = 0; i < 28; i++) {
+      const flake = document.createElement('i');
+      flake.textContent = '✦';
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.animationDelay = `${Math.random() * 8}s`;
+      flake.style.animationDuration = `${6 + Math.random() * 8}s`;
+      snow.append(flake);
+    }
+  }
+}
 
 document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
   document.querySelectorAll('nav button, section').forEach(el => el.classList.remove('active'));
@@ -11,7 +35,6 @@ document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
 function render() {
   $('name').textContent = user ? user.name : 'Gast';
   $('status').textContent = user ? `@${user.handle}, angemeldet` : 'Nicht angemeldet';
-  if (user) $('status').textContent += user.hasRole ? ' · Rolle erkannt · kompletter Locker' : ' · Standard-Locker';
   if (user) $('status').textContent += user.hasRole ? ' · Rolle erkannt · kompletter Locker' : ' · Standard-Locker';
   $('hello').textContent = user ? `Willkommen, ${user.name}` : 'Willkommen bei Vexon';
   $('auth').textContent = user ? 'Abmelden' : 'Mit Discord verbinden';
@@ -50,6 +73,14 @@ $('auth').onclick = async () => {
 };
 $('avatar').onclick = () => $('menu').hidden = !$('menu').hidden;
 $('discord').onclick = () => vexon.discord();
+$('accentColor').oninput = e => {
+  localStorage.setItem('vexon-accent', e.target.value);
+  applyTheme();
+};
+$('resetColor').onclick = () => {
+  localStorage.removeItem('vexon-accent');
+  applyTheme();
+};
 $('download').onclick = async () => {
   const button = $('download');
   button.disabled = true;
@@ -80,6 +111,8 @@ $('download').onclick = async () => {
 };
 $('min').onclick = () => vexon.min();
 $('close').onclick = () => vexon.close();
+
+applyTheme();
 
 vexon.config().then(c => {
   fill('ranks', c.leaderboard.map((p, i) => [`${i + 1}. ${p.name}`, `${p.points} Punkte`]), 'Noch keine Einträge');

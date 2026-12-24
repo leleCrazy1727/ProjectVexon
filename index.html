@@ -14,6 +14,7 @@
     <button data-tab="library" title="Library"><svg viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M14 6v14M16 5l5 15"/></svg></button>
     <button data-tab="leaderboard" title="Leaderboard"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v5M8 20h8"/></svg></button>
     <button data-tab="servers" title="Servers"><svg viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6H3zM3 13h18M7 16h.1M11 16h.1"/></svg></button>
+    <button data-tab="settings" title="Einstellungen">⚙</button>
   </nav>
   <div class="right">
     <button id="avatar" title="Profil">?</button>
@@ -53,7 +54,17 @@
   </section>
   <section id="leaderboard"><h2>Leaderboard</h2><ol id="ranks" class="list"></ol></section>
   <section id="servers"><h2>Servers</h2><ul id="serverList" class="list"></ul></section>
+  <section id="settings">
+    <h2>Einstellungen</h2>
+    <article class="settings-card">
+      <label for="accentColor">Allgemeine Farbe</label>
+      <div class="color-row"><input id="accentColor" type="color" value="#dc3f4e"><span id="accentValue">#DC3F4E</span></div>
+      <button class="ghost" id="resetColor">Standardfarbe zurücksetzen</button>
+      <p class="setting-note">Das Weihnachtsthema ist automatisch bis zum 26.12.2026 aktiv.</p>
+    </article>
+  </section>
 </main>
+<div id="snow" aria-hidden="true"></div>
 <script src="renderer.js"></script>
 </body>
 </html>
