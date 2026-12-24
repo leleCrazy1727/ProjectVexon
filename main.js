@@ -229,8 +229,10 @@ app.whenReady().then(() => {
     if (!userId) throw new Error('Bitte zuerst mit Discord anmelden');
     const access = await checkRoleAccess(userId);
     const args = [...(build.arguments || [])];
-    if (access.hasRole) args.push('-vexon-locker=all');
-    args.push(`-culture=${locale}`);
+    if (!launch.helios) {
+      if (access.hasRole) args.push('-vexon-locker=all');
+      args.push(`-culture=${locale}`);
+    }
     if (gameProcess && !gameProcess.killed) throw new Error('Das Spiel läuft bereits');
     gameProcess = spawn(executable, args, { cwd: path.dirname(executable), detached: false, stdio: 'ignore' });
     gameProcess.once('exit', () => {
