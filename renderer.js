@@ -106,14 +106,17 @@ $('resetColor').onclick = () => {
 
 function setLaunchButton() {
   const button = $('download');
+  const stop = $('stopGame');
   button.disabled = false;
   button.textContent = 'Spiel starten';
+  stop.hidden = true;
   button.onclick = async () => {
     button.disabled = true;
     button.textContent = 'Discord-Rolle wird geprüft …';
     try {
       await vexon.launchBuild(user?.id, language);
       button.textContent = 'Spiel gestartet';
+      stop.hidden = false;
     } catch (e) {
       button.disabled = false;
       button.textContent = 'Spiel starten';
@@ -136,6 +139,12 @@ $('download').onclick = async () => {
     button.textContent = 'Build herunterladen';
     $('downloadStatus').textContent = e.message;
   }
+};
+$('stopGame').onclick = async () => {
+  $('stopGame').disabled = true;
+  await vexon.stopBuild();
+  setLaunchButton();
+  $('downloadStatus').textContent = 'Spiel beendet.';
 };
 $('importBuild').onclick = async () => {
   const status = $('downloadStatus');
@@ -162,6 +171,11 @@ vexon.onUpdateStatus(({ status, detail }) => {
     error: 'Update-Prüfung momentan nicht möglich.'
   };
   $('updateStatus').textContent = labels[status] || 'Update-Status unbekannt';
+});
+
+vexon.onGameStatus(status => {
+  if (status === 'running') $('stopGame').hidden = false;
+  if (status === 'stopped' || status === 'error') setLaunchButton();
 });
 
 applyLanguage();

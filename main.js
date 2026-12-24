@@ -13,6 +13,7 @@ const PORT = 53134;
 const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
 const tokenFile = () => path.join(app.getPath('userData'), 'session.bin');
 let win, pending;
+let gameProcess = null;
 const buildDir = () => path.join(app.getPath('userData'), 'build');
 const buildPathFile = () => path.join(app.getPath('userData'), 'selected-build.json');
 function activeBuildDir() {
@@ -225,7 +226,24 @@ app.whenReady().then(() => {
     const args = [...(build.arguments || [])];
     if (access.hasRole) args.push('-vexon-locker=all');
     args.push(`-culture=${locale}`);
-    spawn(executable, args, { cwd: path.dirname(executable), detached: true, stdio: 'ignore' }).unref();
+    if (gameProcess && !gameProcess.killed) throw new Error('Das Spiel läuft bereits');
+    gameProcess = spawn(executable, args, { cwd: path.dirname(executable), detached: false, stdio: 'ignore' });
+    gameProcess.once('exit', () => {
+      gameProcess = null;
+      if (win && !win.isDestroyed()) win.webContents.send('game-status', 'stopped');
+    });
+    gameProcess.once('error', error => {
+      gameProcess = null;
+      if (win && !win.isDestroyed()) win.webContents.send('game-status', 'error');
+      console.error(error);
+    });
+    if (win && !win.isDestroyed()) win.webContents.send('game-status', 'running');
+    return true;
+  });
+  ipcMain.handle('stop-build', async () => {
+    if (!gameProcess || gameProcess.killed) return false;
+    await new Promise(resolve => execFile('taskkill.exe', ['/PID', String(gameProcess.pid), '/T', '/F'], () => resolve()));
+    gameProcess = null;
     return true;
   });
   ipcMain.on('discord', () => {
