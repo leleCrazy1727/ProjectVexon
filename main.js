@@ -1,0 +1,143 @@
+const { app, BrowserWindow, ipcMain, shell, safeStorage } = require('electron');
+const { spawn, execFile } = require('child_process');
+const { autoUpdater } = require('electron-updater');
+const http = require('http');
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+// config.json neben der .exe hat Vorrang vor der eingebauten
+const external = path.join(process.env.PORTABLE_EXECUTABLE_DIR || __dirname, 'config.json');
+const config = fs.existsSync(external) ? JSON.parse(fs.readFileSync(external, 'utf8')) : require('./config.json');
+
+const PORT = 53134;
+const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
+const tokenFile = () => path.join(app.getPath('userData'), 'session.bin');
+let win, pending;
+const buildDir = () => path.join(app.getPath('userData'), 'build');
+
+async function fetchUser(token) {
+  const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token}` } });
+  if (!res.ok) throw new Error('Sitzung abgelaufen');
+  const u = await res.json();
+  return {
+    name: u.global_name || u.username,
+    handle: u.username,
+    avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128` : null
+  };
+}
+
+function login() {
+  pending?.close();
+  const verifier = crypto.randomBytes(48).toString('base64url');
+  const challenge = crypto.createHash('sha256').update(verifier).digest('base64url');
+  const state = crypto.randomBytes(16).toString('hex');
+
+  return new Promise((resolve, reject) => {
+    const server = http.createServer(async (req, res) => {
+      const url = new URL(req.url, REDIRECT);
+      if (url.pathname !== '/callback' || url.searchParams.get('state') !== state) {
+        res.writeHead(404); return res.end();
+      }
+      try {
+        const code = url.searchParams.get('code');
+        if (!code) throw new Error('Login abgebrochen');
+        const r = await fetch('https://discord.com/api/oauth2/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: config.discordClientId, grant_type: 'authorization_code',
+            code, redirect_uri: REDIRECT, code_verifier: verifier
+          })
+        });
+        if (!r.ok) throw new Error('Discord hat den Login abgelehnt');
+        const { access_token } = await r.json();
+        const user = await fetchUser(access_token);
+        if (safeStorage.isEncryptionAvailable())
+          fs.writeFileSync(tokenFile(), safeStorage.encryptString(access_token));
+        res.end('Vexon: Angemeldet. Du kannst den Tab schliessen.');
+        resolve(user);
+        win.focus();
+      } catch (e) {
+        res.end('Vexon: Login fehlgeschlagen.');
+        reject(e);
+      } finally { done(); }
+    });
+    const timer = setTimeout(() => { done(); reject(new Error('Zeit abgelaufen')); }, 180000);
+    const done = () => { clearTimeout(timer); server.close(); };
+    pending = { close: () => { done(); reject(new Error('Neu gestartet')); } };
+    server.on('error', e => { clearTimeout(timer); reject(e); });
+    server.listen(PORT, '127.0.0.1', () => {
+      shell.openExternal('https://discord.com/oauth2/authorize?' + new URLSearchParams({
+        client_id: config.discordClientId, response_type: 'code', redirect_uri: REDIRECT,
+        scope: 'identify', state, code_challenge: challenge, code_challenge_method: 'S256'
+      }));
+    });
+  });
+}
+
+app.whenReady().then(() => {
+  win = new BrowserWindow({
+    width: 1257, height: 784, minWidth: 900, minHeight: 600,
+    frame: false, backgroundColor: '#070b12',
+    webPreferences: { preload: path.join(__dirname, 'preload.js') }
+  });
+  win.loadFile('index.html');
+
+  if (app.isPackaged) {
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+  }
+
+  ipcMain.handle('config', () => config);
+  ipcMain.handle('login', login);
+  ipcMain.handle('restore', async () => {
+    try { return await fetchUser(safeStorage.decryptString(fs.readFileSync(tokenFile()))); }
+    catch { return null; }
+  });
+  ipcMain.handle('logout', () => fs.rmSync(tokenFile(), { force: true }));
+  ipcMain.handle('download-build', async () => {
+    const build = config.build;
+    if (!build?.url || build.url.includes('DEINE-DOMAIN'))
+      throw new Error('Noch keine öffentliche Build-URL in config.json hinterlegt');
+    const targetDir = buildDir();
+    fs.mkdirSync(targetDir, { recursive: true });
+    const archive = path.join(targetDir, build.archiveName || 'vexon-build.zip');
+    const response = await fetch(build.url);
+    if (!response.ok || !response.body) throw new Error(`Download fehlgeschlagen (${response.status})`);
+    const total = Number(response.headers.get('content-length')) || 0;
+    const file = fs.createWriteStream(archive);
+    let received = 0;
+    for await (const chunk of response.body) {
+      received += chunk.length;
+      file.write(chunk);
+      win.webContents.send('download-progress', { received, total });
+    }
+    await new Promise((resolve, reject) => {
+      file.on('error', reject);
+      file.on('finish', resolve);
+      file.end();
+    });
+    if (path.extname(archive).toLowerCase() === '.zip') {
+      await new Promise((resolve, reject) => execFile('powershell.exe', [
+        '-NoProfile', '-NonInteractive', '-Command',
+        'param($archive,$dest); Expand-Archive -LiteralPath $archive -DestinationPath $dest -Force',
+        $archive, $targetDir
+      ], e => e ? reject(e) : resolve()));
+    }
+    return { path: targetDir, launchPath: path.join(targetDir, build.launchPath || '') };
+  });
+  ipcMain.handle('launch-build', () => {
+    const build = config.build;
+    const executable = path.join(buildDir(), build?.launchPath || '');
+    if (!fs.existsSync(executable)) throw new Error('Build ist noch nicht installiert');
+    spawn(executable, build.arguments || [], { cwd: path.dirname(executable), detached: true, stdio: 'ignore' }).unref();
+    return true;
+  });
+  ipcMain.on('discord', () => {
+    if (config.discordInvite.startsWith('https://discord.gg/')) shell.openExternal(config.discordInvite);
+  });
+  ipcMain.on('min', () => win.minimize());
+  ipcMain.on('close', () => win.close());
+});
+app.on('window-all-closed', () => app.quit());
