@@ -131,6 +131,17 @@ $('download').onclick = async () => {
     $('downloadStatus').textContent = e.message;
   }
 };
+$('importBuild').onclick = async () => {
+  const status = $('downloadStatus');
+  status.textContent = 'Build wird geprüft …';
+  try {
+    const result = await vexon.importBuild();
+    if (result.canceled) { status.textContent = ''; return; }
+    status.textContent = 'Build-Ordner akzeptiert und importiert.';
+  } catch (e) {
+    status.textContent = e.message;
+  }
+};
 $('min').onclick = () => vexon.min();
 $('close').onclick = () => vexon.close();
 

@@ -25,6 +25,7 @@ section.active{display:block}
 .hero{margin:8vh auto 0;max-width:480px;padding:44px;text-align:center;display:grid;gap:14px;justify-items:center;background:#0b121e99;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid #b9eaff2b;border-radius:22px;box-shadow:0 20px 70px #0008,inset 0 1px #fff1}
 .hero img{width:110px;height:110px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 0 18px #dc3f4e)}
 .primary,.ghost{padding:12px 24px;border-radius:30px}
+.build .ghost{font-size:12px;padding:9px 14px}
 .primary{background:var(--ice);color:#04121c;font-weight:700}
 .primary:disabled{opacity:.4;cursor:default}
 #downloadStatus{display:block;min-height:1.2em;margin-top:8px;color:var(--mute)}

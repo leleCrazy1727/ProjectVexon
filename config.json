@@ -3,6 +3,7 @@
   "discordGuildId": "1585634868510064642",
   "discordInvite": "https://discord.gg/Wa2k2udJzc",
   "roleApiUrl": "https://vexon-role-api.leandromenzel492.workers.dev/",
+  "buildSha256": "",
   "build": {
     "name": "Vexon Chapter 5 Season 1",
     "version": "1.0.0",
