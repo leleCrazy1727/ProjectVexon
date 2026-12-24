@@ -15,7 +15,7 @@
   "description": "Vexon Launcher",
   "repository": {
     "type": "git",
-    "url": "https://github.com/DEIN-GITHUB-NAME/vexon-launcher.git"
+    "url": "https://github.com/leleCrazy1727/ProjectVexon.git"
   },
   "build": {
     "appId": "app.vexon.launcher",
@@ -38,8 +38,8 @@
     },
     "publish": {
       "provider": "github",
-      "owner": "DEIN-GITHUB-NAME",
-      "repo": "vexon-launcher",
+      "owner": "leleCrazy1727",
+      "repo": "ProjectVexon",
       "releaseType": "release"
     },
     "nsis": {

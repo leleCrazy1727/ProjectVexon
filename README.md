@@ -2,8 +2,8 @@
 
 ## GitHub einrichten
 
-1. Neues öffentliches Repository auf GitHub erstellen: `vexon-launcher`.
-2. In `package.json` beide Werte `DEIN-GITHUB-NAME` durch deinen GitHub-Namen ersetzen.
+1. Das öffentliche Repository `leleCrazy1727/ProjectVexon` verwenden.
+2. Die GitHub-Werte sind bereits in `package.json` eingetragen.
 3. Optional in `config.json` Discord Client-ID, Invite und Build-URL eintragen.
 4. Abhängigkeiten installieren:
 
