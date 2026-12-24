@@ -225,11 +225,12 @@ app.whenReady().then(() => {
     const locale = request?.locale || 'en';
     const build = config.build;
     const executable = await resolveLaunchExecutable(activeBuildDir());
+    const isHelios = path.basename(executable || '').toLowerCase() === 'helios.exe';
     if (!executable || !fs.existsSync(executable)) throw new Error('Build ist noch nicht installiert oder die Startdatei fehlt');
     if (!userId) throw new Error('Bitte zuerst mit Discord anmelden');
     const access = await checkRoleAccess(userId);
     const args = [...(build.arguments || [])];
-    if (!launch.helios) {
+    if (!isHelios) {
       if (access.hasRole) args.push('-vexon-locker=all');
       args.push(`-culture=${locale}`);
     }
