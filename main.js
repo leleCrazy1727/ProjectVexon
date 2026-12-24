@@ -14,6 +14,17 @@ const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
 const tokenFile = () => path.join(app.getPath('userData'), 'session.bin');
 let win, pending;
 const buildDir = () => path.join(app.getPath('userData'), 'build');
+const buildPathFile = () => path.join(app.getPath('userData'), 'selected-build.json');
+function activeBuildDir() {
+  try {
+    const saved = JSON.parse(fs.readFileSync(buildPathFile(), 'utf8')).path;
+    if (saved && fs.existsSync(saved)) return saved;
+  } catch {}
+  return buildDir();
+}
+function saveBuildDir(dir) {
+  fs.writeFileSync(buildPathFile(), JSON.stringify({ path: dir }, null, 2));
+}
 const hashFile = file => new Promise((resolve, reject) => {
   const hash = crypto.createHash('sha256');
   const stream = fs.createReadStream(file);
@@ -29,9 +40,20 @@ function findFiles(root, name, result = []) {
   }
   return result;
 }
-function resolveExecutable(root) {
+async function findFilesAsync(root, name) {
+  const result = [];
+  let entries;
+  try { entries = await fs.promises.readdir(root, { withFileTypes: true }); } catch { return result; }
+  for (const entry of entries) {
+    const full = path.join(root, entry.name);
+    if (entry.isDirectory()) result.push(...await findFilesAsync(full, name));
+    else if (entry.name.toLowerCase() === name.toLowerCase()) result.push(full);
+  }
+  return result;
+}
+async function resolveExecutable(root) {
   const expected = path.basename(config.build?.launchPath || 'FortniteClient-Win64-Shipping.exe');
-  return findFiles(root, expected)[0] || null;
+  return (await findFilesAsync(root, expected))[0] || null;
 }
 const updateStatus = (status, detail = '') => {
   if (win && !win.isDestroyed()) win.webContents.send('update-status', { status, detail });
@@ -153,6 +175,7 @@ app.whenReady().then(() => {
     if (!build?.url || build.url.includes('DEINE-DOMAIN'))
       throw new Error('Noch keine öffentliche Build-URL in config.json hinterlegt');
     const targetDir = buildDir();
+    saveBuildDir(targetDir);
     fs.mkdirSync(targetDir, { recursive: true });
     const archive = path.join(targetDir, build.archiveName || 'vexon-build.zip');
     const response = await fetch(build.url);
@@ -186,17 +209,16 @@ app.whenReady().then(() => {
     });
     if (picked.canceled || !picked.filePaths[0]) return { canceled: true };
     const sourceDir = picked.filePaths[0];
-    const executable = resolveExecutable(sourceDir);
+    const executable = await resolveExecutable(sourceDir);
     if (!executable) throw new Error(`Build abgelehnt: ${path.basename(config.build?.launchPath || 'FortniteClient-Win64-Shipping.exe')} fehlt`);
-    fs.mkdirSync(buildDir(), { recursive: true });
-    fs.cpSync(sourceDir, buildDir(), { recursive: true, force: true });
-    return { imported: true, mode: 'folder', path: buildDir() };
+    saveBuildDir(sourceDir);
+    return { imported: true, mode: 'folder', path: sourceDir };
   });
   ipcMain.handle('launch-build', async (_, request) => {
     const userId = request?.userId;
     const locale = request?.locale || 'en';
     const build = config.build;
-    const executable = resolveExecutable(buildDir());
+    const executable = await resolveExecutable(activeBuildDir());
     if (!executable || !fs.existsSync(executable)) throw new Error('Build ist noch nicht installiert oder die Startdatei fehlt');
     if (!userId) throw new Error('Bitte zuerst mit Discord anmelden');
     const access = await checkRoleAccess(userId);
