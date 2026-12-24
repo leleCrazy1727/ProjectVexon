@@ -56,6 +56,11 @@ async function resolveExecutable(root) {
   const expected = path.basename(config.build?.launchPath || 'FortniteClient-Win64-Shipping.exe');
   return (await findFilesAsync(root, expected))[0] || null;
 }
+async function resolveLaunchExecutable(root) {
+  const helios = (await findFilesAsync(root, 'Helios.exe'))[0];
+  if (helios && fs.existsSync(path.join(path.dirname(helios), 'helios.json'))) return helios;
+  return resolveExecutable(root);
+}
 const updateStatus = (status, detail = '') => {
   if (win && !win.isDestroyed()) win.webContents.send('update-status', { status, detail });
 };
@@ -210,7 +215,7 @@ app.whenReady().then(() => {
     });
     if (picked.canceled || !picked.filePaths[0]) return { canceled: true };
     const sourceDir = picked.filePaths[0];
-    const executable = await resolveExecutable(sourceDir);
+    const executable = await resolveLaunchExecutable(sourceDir);
     if (!executable) throw new Error(`Build abgelehnt: ${path.basename(config.build?.launchPath || 'FortniteClient-Win64-Shipping.exe')} fehlt`);
     saveBuildDir(sourceDir);
     return { imported: true, mode: 'folder', path: sourceDir };
@@ -219,7 +224,7 @@ app.whenReady().then(() => {
     const userId = request?.userId;
     const locale = request?.locale || 'en';
     const build = config.build;
-    const executable = await resolveExecutable(activeBuildDir());
+    const executable = await resolveLaunchExecutable(activeBuildDir());
     if (!executable || !fs.existsSync(executable)) throw new Error('Build ist noch nicht installiert oder die Startdatei fehlt');
     if (!userId) throw new Error('Bitte zuerst mit Discord anmelden');
     const access = await checkRoleAccess(userId);
