@@ -7,7 +7,7 @@ header{height:64px;display:flex;align-items:center;justify-content:space-between
 header button,#menu{-webkit-app-region:no-drag}
 .brand,.right,.row{display:flex;align-items:center;gap:10px}
 .brand{font-weight:800;font-size:20px;letter-spacing:1px}
-.brand img{width:30px;filter:drop-shadow(0 0 8px #dc3f4e)}
+.brand img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 0 8px #dc3f4e)}
 nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 nav button{width:36px;height:36px;border-radius:10px;color:var(--mute);display:grid;place-items:center}
 nav button:hover,nav button.active{color:var(--text);background:#dc3f4e24}
@@ -23,7 +23,7 @@ main{height:calc(100vh - 64px);overflow:auto;padding:24px 40px}
 section{display:none;height:100%}
 section.active{display:block}
 .hero{margin:8vh auto 0;max-width:480px;padding:44px;text-align:center;display:grid;gap:14px;justify-items:center;background:#0b121e99;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid #b9eaff2b;border-radius:22px;box-shadow:0 20px 70px #0008,inset 0 1px #fff1}
-.hero img{width:72px;filter:drop-shadow(0 0 18px #5cc8ff)}
+.hero img{width:110px;height:110px;object-fit:contain;border-radius:18px;filter:drop-shadow(0 0 18px #dc3f4e)}
 .primary,.ghost{padding:12px 24px;border-radius:30px}
 .primary{background:var(--ice);color:#04121c;font-weight:700}
 .primary:disabled{opacity:.4;cursor:default}
@@ -33,7 +33,7 @@ section.active{display:block}
 h2{margin-bottom:20px}
 .build{width:250px;padding:14px;display:grid;gap:8px;border:1px solid #b9eaff2b;border-radius:18px;background:#0b121e99;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 16px 45px #0006}
 .cover{height:240px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(160deg,#1d6f9f,#08111d)}
-.cover img{width:110px}
+.cover img{width:170px;height:170px;object-fit:contain;border-radius:22px}
 .list{list-style:none;padding:0;display:grid;gap:8px}
 .list li{display:flex;justify-content:space-between;padding:16px 20px;border:1px solid #b9eaff2b;border-radius:12px;background:#0b121e99;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .settings-card{max-width:520px;padding:22px;display:grid;gap:16px;background:#0b121e99;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid #ffb6bd35;border-radius:18px;box-shadow:0 16px 45px #0006}
