@@ -14,6 +14,9 @@ const REDIRECT = `http://127.0.0.1:${PORT}/callback`;
 const tokenFile = () => path.join(app.getPath('userData'), 'session.bin');
 let win, pending;
 const buildDir = () => path.join(app.getPath('userData'), 'build');
+const updateStatus = (status, detail = '') => {
+  if (win && !win.isDestroyed()) win.webContents.send('update-status', { status, detail });
+};
 
 async function fetchUser(token) {
   const res = await fetch('https://discord.com/api/users/@me', { headers: { Authorization: `Bearer ${token}` } });
@@ -107,7 +110,16 @@ app.whenReady().then(() => {
   if (app.isPackaged) {
     autoUpdater.autoDownload = true;
     autoUpdater.autoInstallOnAppQuit = true;
-    autoUpdater.checkForUpdatesAndNotify().catch(() => {});
+    autoUpdater.on('checking-for-update', () => updateStatus('checking'));
+    autoUpdater.on('update-available', info => updateStatus('available', info.version));
+    autoUpdater.on('download-progress', progress => updateStatus('downloading', `${Math.round(progress.percent)}%`));
+    autoUpdater.on('update-downloaded', info => updateStatus('downloaded', info.version));
+    autoUpdater.on('update-not-available', info => updateStatus('current', info.version));
+    autoUpdater.on('error', error => updateStatus('error', error.message));
+    setTimeout(() => {
+      updateStatus('checking');
+      autoUpdater.checkForUpdates().catch(error => updateStatus('error', error.message));
+    }, 1200);
   }
 
   ipcMain.handle('config', () => config);

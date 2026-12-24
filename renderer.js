@@ -112,6 +112,18 @@ $('download').onclick = async () => {
 $('min').onclick = () => vexon.min();
 $('close').onclick = () => vexon.close();
 
+vexon.onUpdateStatus(({ status, detail }) => {
+  const labels = {
+    checking: 'Updates werden geprüft …',
+    available: `Update ${detail} gefunden – Download startet …`,
+    downloading: `Update wird heruntergeladen … ${detail}`,
+    downloaded: `Update ${detail} ist bereit und wird beim Neustart installiert.`,
+    current: 'Launcher ist aktuell.',
+    error: 'Update-Prüfung momentan nicht möglich.'
+  };
+  $('updateStatus').textContent = labels[status] || 'Update-Status unbekannt';
+});
+
 applyTheme();
 
 vexon.config().then(c => {

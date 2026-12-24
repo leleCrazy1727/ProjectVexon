@@ -28,6 +28,7 @@ section.active{display:block}
 .primary{background:var(--ice);color:#04121c;font-weight:700}
 .primary:disabled{opacity:.4;cursor:default}
 #downloadStatus{display:block;min-height:1.2em;margin-top:8px;color:var(--mute)}
+#updateStatus{display:block;min-height:1.2em;color:var(--mute)}
 .ghost{border:1px solid var(--line)}
 #error{color:#ff8f9c}
 h2{margin-bottom:20px}

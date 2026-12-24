@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('vexon', {
   logout: () => ipc.invoke('logout'),
   downloadBuild: () => ipc.invoke('download-build'),
   launchBuild: userId => ipc.invoke('launch-build', userId),
+  onUpdateStatus: callback => ipc.on('update-status', (_, data) => callback(data)),
   discord: () => ipc.send('discord'),
   min: () => ipc.send('min'),
   close: () => ipc.send('close')
