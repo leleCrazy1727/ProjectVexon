@@ -160,7 +160,9 @@ app.whenReady().then(() => {
     }
     return { path: targetDir, launchPath: path.join(targetDir, build.launchPath || '') };
   });
-  ipcMain.handle('launch-build', async (_, userId) => {
+  ipcMain.handle('launch-build', async (_, request) => {
+    const userId = request?.userId;
+    const locale = request?.locale || 'en';
     const build = config.build;
     const executable = path.join(buildDir(), build?.launchPath || '');
     if (!fs.existsSync(executable)) throw new Error('Build ist noch nicht installiert');
@@ -168,6 +170,7 @@ app.whenReady().then(() => {
     const access = await checkRoleAccess(userId);
     const args = [...(build.arguments || [])];
     if (access.hasRole) args.push('-vexon-locker=all');
+    args.push(`-culture=${locale}`);
     spawn(executable, args, { cwd: path.dirname(executable), detached: true, stdio: 'ignore' }).unref();
     return true;
   });

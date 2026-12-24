@@ -34,7 +34,7 @@
     <div class="hero">
       <img src="logo.png" alt="">
       <h1 id="hello">Willkommen bei Vexon</h1>
-      <p>Chapter 5 Season 1</p>
+      <p id="season">Chapter 5 Season 1</p>
       <div class="row">
         <button class="primary" id="heroAuth">Mit Discord verbinden</button>
         <button class="ghost" id="discord">Discord öffnen</button>
@@ -44,21 +44,21 @@
     </div>
   </section>
   <section id="library">
-    <h2>Library</h2>
+    <h2 id="libraryTitle">Library</h2>
     <article class="build">
       <div class="cover"><img src="logo.png" alt=""></div>
-      <h3>Chapter 5 Season 1</h3>
-      <p>Für alle Nutzer verfügbar</p>
+      <h3 id="buildTitle">Chapter 5 Season 1</h3>
+      <p id="buildAvailability">Für alle Nutzer verfügbar</p>
       <button class="primary" id="download">Build herunterladen</button>
       <small id="downloadStatus" role="status"></small>
     </article>
   </section>
-  <section id="leaderboard"><h2>Leaderboard</h2><ol id="ranks" class="list"></ol></section>
-  <section id="servers"><h2>Servers</h2><ul id="serverList" class="list"></ul></section>
+  <section id="leaderboard"><h2 id="leaderboardTitle">Leaderboard</h2><ol id="ranks" class="list"></ol></section>
+  <section id="servers"><h2 id="serversTitle">Servers</h2><ul id="serverList" class="list"></ul></section>
   <section id="settings">
-    <h2>Einstellungen</h2>
+    <h2 id="settingsTitle">Einstellungen</h2>
     <article class="settings-card">
-      <label for="accentColor">Allgemeine Farbe</label>
+      <label id="colorLabel" for="accentColor">Allgemeine Farbe</label>
       <div class="color-row"><input id="accentColor" type="color" value="#dc3f4e"><span id="accentValue">#DC3F4E</span></div>
       <button class="ghost" id="resetColor">Standardfarbe zurücksetzen</button>
       <p class="setting-note">Das Weihnachtsthema ist automatisch bis zum 26.12.2026 aktiv.</p>

@@ -1,6 +1,28 @@
 const $ = id => document.getElementById(id);
 let user = null;
 const defaultAccent = '#dc3f4e';
+const language = navigator.language?.toLowerCase().startsWith('de') ? 'de' : 'en';
+const translations = {
+  de: { home: 'Home', library: 'Library', leaderboard: 'Leaderboard', servers: 'Server', settings: 'Einstellungen', season: 'Chapter 5 Season 1', discord: 'Discord öffnen', libraryTitle: 'Library', buildTitle: 'Chapter 5 Season 1', available: 'Für alle Nutzer verfügbar', leaderboardTitle: 'Leaderboard', serversTitle: 'Server', settingsTitle: 'Einstellungen', color: 'Allgemeine Farbe', reset: 'Standardfarbe zurücksetzen', christmas: 'Das Weihnachtsthema ist automatisch bis zum 26.12.2026 aktiv.', checking: 'Updates werden geprüft …' },
+  en: { home: 'Home', library: 'Library', leaderboard: 'Leaderboard', servers: 'Servers', settings: 'Settings', season: 'Chapter 5 Season 1', discord: 'Open Discord', libraryTitle: 'Library', buildTitle: 'Chapter 5 Season 1', available: 'Available for all users', leaderboardTitle: 'Leaderboard', serversTitle: 'Servers', settingsTitle: 'Settings', color: 'Accent color', reset: 'Reset color', christmas: 'The Christmas theme is active until December 26, 2026.', checking: 'Checking for updates …' }
+};
+const tr = translations[language];
+
+function applyLanguage() {
+  ['home', 'library', 'leaderboard', 'servers', 'settings'].forEach(tab => { const button = document.querySelector(`[data-tab="${tab}"]`); if (button) button.title = tr[tab]; });
+  $('season').textContent = tr.season;
+  $('discord').textContent = tr.discord;
+  $('libraryTitle').textContent = tr.libraryTitle;
+  $('buildTitle').textContent = tr.buildTitle;
+  $('buildAvailability').textContent = tr.available;
+  $('leaderboardTitle').textContent = tr.leaderboardTitle;
+  $('serversTitle').textContent = tr.serversTitle;
+  $('settingsTitle').textContent = tr.settingsTitle;
+  $('colorLabel').textContent = tr.color;
+  $('resetColor').textContent = tr.reset;
+  document.querySelector('.setting-note').textContent = tr.christmas;
+  $('updateStatus').textContent = tr.checking;
+}
 
 function christmasActive() {
   return new Date() <= new Date('2026-12-26T23:59:59');
@@ -94,7 +116,7 @@ $('download').onclick = async () => {
       button.disabled = true;
       button.textContent = 'Discord-Rolle wird geprüft …';
       try {
-        await vexon.launchBuild(user?.id);
+        await vexon.launchBuild(user?.id, language);
         button.textContent = 'Spiel gestartet';
       } catch (e) {
         button.disabled = false;
@@ -124,6 +146,7 @@ vexon.onUpdateStatus(({ status, detail }) => {
   $('updateStatus').textContent = labels[status] || 'Update-Status unbekannt';
 });
 
+applyLanguage();
 applyTheme();
 
 vexon.config().then(c => {
