@@ -11,6 +11,8 @@ document.querySelectorAll('nav button').forEach(btn => btn.onclick = () => {
 function render() {
   $('name').textContent = user ? user.name : 'Gast';
   $('status').textContent = user ? `@${user.handle}, angemeldet` : 'Nicht angemeldet';
+  if (user) $('status').textContent += user.hasRole ? ' · Rolle erkannt · kompletter Locker' : ' · Standard-Locker';
+  if (user) $('status').textContent += user.hasRole ? ' · Rolle erkannt · kompletter Locker' : ' · Standard-Locker';
   $('hello').textContent = user ? `Willkommen, ${user.name}` : 'Willkommen bei Vexon';
   $('auth').textContent = user ? 'Abmelden' : 'Mit Discord verbinden';
   $('heroAuth').hidden = !!user;
@@ -57,7 +59,18 @@ $('download').onclick = async () => {
     await vexon.downloadBuild();
     button.disabled = false;
     button.textContent = 'Spiel starten';
-    button.onclick = async () => { try { await vexon.launchBuild(); } catch (e) { $('downloadStatus').textContent = e.message; } };
+    button.onclick = async () => {
+      button.disabled = true;
+      button.textContent = 'Discord-Rolle wird geprüft …';
+      try {
+        await vexon.launchBuild(user?.id);
+        button.textContent = 'Spiel gestartet';
+      } catch (e) {
+        button.disabled = false;
+        button.textContent = 'Spiel starten';
+        $('downloadStatus').textContent = e.message;
+      }
+    };
     $('downloadStatus').textContent = 'Build erfolgreich installiert.';
   } catch (e) {
     button.disabled = false;

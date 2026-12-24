@@ -1,6 +1,7 @@
 {
   "discordClientId": "DEINE_CLIENT_ID",
   "discordInvite": "https://discord.gg/DEIN_INVITE",
+  "roleApiUrl": "https://vexon-role-api.leandromenzel492.workers.dev/",
   "build": {
     "name": "Vexon Chapter 5 Season 1",
     "version": "1.0.0",

@@ -31,3 +31,5 @@ Der Build erzeugt einen NSIS-Installer für automatische Updates, einen MSI-Inst
 ## Wichtig
 
 Automatische Electron-Updates funktionieren unter Windows über den NSIS-Installer. Der MSI-Installer ist für die Erstinstallation gedacht. Der große Spiel-Build wird separat über die `build.url` in `config.json` geladen.
+
+Die Rollenprüfung verwendet `roleApiUrl`. Bei einer positiven Prüfung startet der Launcher dein eigenes Spielprojekt mit `-vexon-locker=all`. Das Spiel-Backend muss diesen Parameter serverseitig prüfen und den vollständigen Locker freischalten.

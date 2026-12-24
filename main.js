@@ -20,10 +20,31 @@ async function fetchUser(token) {
   if (!res.ok) throw new Error('Sitzung abgelaufen');
   const u = await res.json();
   return {
+    id: u.id,
     name: u.global_name || u.username,
     handle: u.username,
     avatar: u.avatar ? `https://cdn.discordapp.com/avatars/${u.id}/${u.avatar}.png?size=128` : null
   };
+}
+
+async function checkRoleAccess(userId) {
+  if (!config.roleApiUrl) throw new Error('Keine Rollen-API konfiguriert');
+  const r = await fetch(config.roleApiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ discordUserId: userId })
+  });
+  if (!r.ok) throw new Error('Rollenprüfung fehlgeschlagen');
+  const access = await r.json();
+  return { hasRole: access.hasRole === true, locker: access.locker === 'all' ? 'all' : 'normal' };
+}
+
+async function addRoleAccess(user) {
+  try {
+    return { ...user, ...(await checkRoleAccess(user.id)) };
+  } catch {
+    return { ...user, hasRole: false, locker: 'normal' };
+  }
 }
 
 function login() {
@@ -51,7 +72,7 @@ function login() {
         });
         if (!r.ok) throw new Error('Discord hat den Login abgelehnt');
         const { access_token } = await r.json();
-        const user = await fetchUser(access_token);
+        const user = await addRoleAccess(await fetchUser(access_token));
         if (safeStorage.isEncryptionAvailable())
           fs.writeFileSync(tokenFile(), safeStorage.encryptString(access_token));
         res.end('Vexon: Angemeldet. Du kannst den Tab schliessen.');
@@ -92,7 +113,7 @@ app.whenReady().then(() => {
   ipcMain.handle('config', () => config);
   ipcMain.handle('login', login);
   ipcMain.handle('restore', async () => {
-    try { return await fetchUser(safeStorage.decryptString(fs.readFileSync(tokenFile()))); }
+    try { return await addRoleAccess(await fetchUser(safeStorage.decryptString(fs.readFileSync(tokenFile())))); }
     catch { return null; }
   });
   ipcMain.handle('logout', () => fs.rmSync(tokenFile(), { force: true }));
@@ -127,11 +148,15 @@ app.whenReady().then(() => {
     }
     return { path: targetDir, launchPath: path.join(targetDir, build.launchPath || '') };
   });
-  ipcMain.handle('launch-build', () => {
+  ipcMain.handle('launch-build', async (_, userId) => {
     const build = config.build;
     const executable = path.join(buildDir(), build?.launchPath || '');
     if (!fs.existsSync(executable)) throw new Error('Build ist noch nicht installiert');
-    spawn(executable, build.arguments || [], { cwd: path.dirname(executable), detached: true, stdio: 'ignore' }).unref();
+    if (!userId) throw new Error('Bitte zuerst mit Discord anmelden');
+    const access = await checkRoleAccess(userId);
+    const args = [...(build.arguments || [])];
+    if (access.hasRole) args.push('-vexon-locker=all');
+    spawn(executable, args, { cwd: path.dirname(executable), detached: true, stdio: 'ignore' }).unref();
     return true;
   });
   ipcMain.on('discord', () => {
